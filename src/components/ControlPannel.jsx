@@ -26,7 +26,6 @@ export default function ControlPannel({
       <div className="top-controls">
         <div className="top-controls-tools">
           <div className="display-options display-options--inline">
-            <div className="control-label">表示オプション</div>
             <div className="checkboxes">
               <label>
                 <input
