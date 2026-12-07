@@ -150,6 +150,7 @@ a:focus-visible,
   position: relative;
   z-index: 2;
   flex: 0 0 auto;
+  padding: 18px 32px 0;
 }
 
 .control-pannel-inner {
@@ -825,6 +826,23 @@ a:focus-visible,
 .chart-content {
   flex: 1;
   min-height: 0;
+}
+
+.chart-wrapper::before {
+  position: absolute;
+  top: 13px;
+  left: 16px;
+  z-index: 1;
+  padding: 4px 7px;
+  color: #94a3b8;
+  border: 1px solid #e9edf3;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.78);
+  content: "難易度レート →";
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  pointer-events: none;
 }
 
 .pie-node {
