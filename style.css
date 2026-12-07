@@ -353,42 +353,6 @@ a:focus-visible,
     background 0.18s ease;
 }
 
-.placement-settings-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  color: #53617a;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 0.18s ease,
-    border-color 0.18s ease,
-    background 0.18s ease;
-}
-
-.placement-settings-button svg {
-  transition: transform 0.18s ease;
-}
-
-.placement-settings-button:hover,
-.placement-settings-button--open {
-  color: var(--color-primary);
-  border-color: #c7d2fe;
-  background: var(--color-primary-soft);
-}
-
-.placement-settings-button--open svg {
-  transform: rotate(180deg);
-}
-
 .usage-button:hover {
   color: var(--color-primary);
   border-color: #c7d2fe;

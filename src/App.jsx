@@ -40,7 +40,6 @@ export default function App() {
   const [peerBaselines, setPeerBaselines] = useState(null);
 
   // 自動最適化（都度計算）
-  const [isOptimizing, setIsOptimizing] = useState(false);
   const [isOptimized, setIsOptimized] = useState(false);
   const [showUsageOverlay, setShowUsageOverlay] = useState(shouldShowUsageOnLoad);
   const isOptimizingRef = useRef(false);
@@ -50,7 +49,6 @@ export default function App() {
   const invalidateOptimization = useCallback(() => {
     optimizationGenerationRef.current += 1;
     isOptimizingRef.current = false;
-    setIsOptimizing(false);
     setIsOptimized(false);
   }, []);
 
@@ -62,7 +60,6 @@ export default function App() {
 
     const generation = ++optimizationGenerationRef.current;
     isOptimizingRef.current = true;
-    setIsOptimizing(true);
     // requestAnimationFrame でブラウザが「計算中...」を描画してから計算を開始する
     requestAnimationFrame(() => {
       setTimeout(() => {
@@ -87,25 +84,11 @@ export default function App() {
           setIsOptimized(true);
         }
         isOptimizingRef.current = false;
-        setIsOptimizing(false);
       }, 0);
     });
   }, [rate, submissionsLoaded, summaryData, algorithmGroups, submissionsMap, allRows]);
 
-  // 「自動計算」ボタン押下時に最適な lowerFraction を計算して適用
-  const handleAutoOptimize = useCallback(() => {
-    runOptimize();
-  }, [runOptimize]);
-
   // スライダー手動変更時に「計算済み」状態をリセット
-  const handleLowerFractionChange = useCallback(
-    (value) => {
-      invalidateOptimization();
-      setLowerFraction(value);
-    },
-    [invalidateOptimization],
-  );
-
   const handleUsernameChange = useCallback(
     (value) => {
       invalidateOptimization();
@@ -288,16 +271,11 @@ export default function App() {
       <Main
         summary={summary}
         allRows={allRows}
-        lowerFraction={lowerFraction}
-        onLowerFractionChange={handleLowerFractionChange}
         rate={rate}
         rateLoading={rateLoading}
         submissionsMap={submissionsMap}
         submissionsLoaded={submissionsLoaded}
         peerBaselines={peerBaselines}
-        onAutoOptimize={handleAutoOptimize}
-        isOptimizing={isOptimizing}
-        isOptimized={isOptimized}
       />
     </div>
   );

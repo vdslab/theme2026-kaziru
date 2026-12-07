@@ -1,5 +1,3 @@
-import RateRangeControl from "./RateRangeControl";
-
 export default function ControlPannel({
   showCurrentRate,
   onShowCurrentRateChange,
@@ -11,15 +9,6 @@ export default function ControlPannel({
   onShowLabelsChange,
   peerStatistic,
   onPeerStatisticChange,
-  showPlacementSettings,
-  onShowPlacementSettingsChange,
-  lowerFraction,
-  onLowerFractionChange,
-  onAutoOptimize,
-  isOptimizing,
-  isOptimized,
-  rate,
-  submissionsLoaded,
 }) {
   return (
     <div className="control-pannel">
@@ -94,45 +83,7 @@ export default function ControlPannel({
               </div>
             </div>
           </div>
-
-          <button
-            className={`placement-settings-button${
-              showPlacementSettings ? " placement-settings-button--open" : ""
-            }`}
-            type="button"
-            aria-expanded={showPlacementSettings}
-            aria-controls="placement-settings"
-            onClick={() => onShowPlacementSettingsChange((current) => !current)}
-          >
-            配置設定
-            <svg
-              aria-hidden="true"
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
         </div>
-
-        {showPlacementSettings && (
-          <div id="placement-settings" className="control-section">
-            <RateRangeControl
-              lowerFraction={lowerFraction}
-              onLowerFractionChange={onLowerFractionChange}
-              onAutoOptimize={onAutoOptimize}
-              isOptimizing={isOptimizing}
-              isOptimized={isOptimized}
-              autoOptimizeDisabled={!rate || !submissionsLoaded}
-            />
-          </div>
-        )}
       </div>
     </div>
   );
