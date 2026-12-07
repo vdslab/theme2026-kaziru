@@ -66,20 +66,7 @@ export default function UserIdInput({
                 <circle cx="12" cy="12" r="8" />
               </svg>
             ) : (
-              <svg
-                aria-hidden="true"
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="11" cy="11" r="6" />
-                <line x1="21" y1="21" x2="17.61" y2="17.61" />
-              </svg>
+              <span aria-hidden="true">🔍</span>
             )}
           </button>
         </span>
