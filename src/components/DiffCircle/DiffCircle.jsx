@@ -19,8 +19,8 @@ export default function DiffCircle({ difficulty, diffBand }) {
       setTooltipStyle({
         position: "fixed",
         left: `${rect.left + rect.width / 2}px`,
-        top: `${rect.top}px`,
-        transform: "translate(-50%, -100%)",
+        top: `${rect.bottom + 6}px`,
+        transform: "translate(-50%, 0)",
       });
       setShowTooltip(true);
     }, TOOLTIP_DELAY_MS);
@@ -95,7 +95,7 @@ export default function DiffCircle({ difficulty, diffBand }) {
           <span
             className="diff-circle-tooltip"
             style={tooltipStyle}
-          >{`difficulty: ${difficulty}`}</span>,
+          >{`Difficulty: ${difficulty}`}</span>,
           document.body,
         )}
     </span>

@@ -1042,12 +1042,23 @@ a:focus-visible,
   z-index: 1000;
   padding: 4px 8px;
   color: #fff;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #1e293b;
   box-shadow: var(--shadow-md);
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
   pointer-events: none;
+}
+
+.diff-circle-tooltip::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 6px;
+  border-style: solid;
+  border-color: transparent transparent #1e293b transparent;
 }
 
 .problem-item .diff-circle {
