@@ -68,7 +68,6 @@ export default function Main({
   const showPeerProgress = showPeerProgressRing && peerProgressByAlgorithm.size > 0;
   const peerStatisticLabel = peerStatistic === "median" ? "中央値" : "平均";
   const showPersonalProgress = submissionsLoaded && showProgressRing;
-  const showProgressLegend = showPersonalProgress || showPeerProgress;
   const progressByAlgorithm = new Map();
   for (const row of allRows) {
     const progress = progressByAlgorithm.get(row.tag) ?? {
