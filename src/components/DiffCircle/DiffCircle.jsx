@@ -14,15 +14,12 @@ export default function DiffCircle({ difficulty, diffBand }) {
   const handleMouseEnter = useCallback(() => {
     if (!hasDifficulty) return;
     timerRef.current = setTimeout(() => {
-      if (wrapperRef.current) {
-        const rect = wrapperRef.current.getBoundingClientRect();
-        setTooltipStyle({
-          position: "fixed",
-          left: rect.left + rect.width / 2,
-          top: rect.top - TOOLTIP_OFFSET_Y,
-          transform: "translate(-50%, -100%)",
-        });
-      }
+      setTooltipStyle({
+        position: "absolute",
+        left: "50%",
+        top: -TOOLTIP_OFFSET_Y,
+        transform: "translate(-50%, -100%)",
+      });
       setShowTooltip(true);
     }, TOOLTIP_DELAY_MS);
   }, [hasDifficulty]);
