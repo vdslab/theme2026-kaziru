@@ -1,8 +1,8 @@
 import { useState, useRef, useCallback, useId } from "react";
+import { createPortal } from "react-dom";
 import { BAND_COLORS } from "../../utils/diffColors";
 
 const TOOLTIP_DELAY_MS = 200;
-const TOOLTIP_OFFSET_Y = 2;
 
 export default function DiffCircle({ difficulty, diffBand }) {
   const hasDifficulty = difficulty != null && diffBand;
@@ -14,10 +14,12 @@ export default function DiffCircle({ difficulty, diffBand }) {
   const handleMouseEnter = useCallback(() => {
     if (!hasDifficulty) return;
     timerRef.current = setTimeout(() => {
+      const rect = wrapperRef.current?.getBoundingClientRect();
+      if (!rect) return;
       setTooltipStyle({
-        position: "absolute",
-        left: "50%",
-        top: -TOOLTIP_OFFSET_Y,
+        position: "fixed",
+        left: `${rect.left + rect.width / 2}px`,
+        top: `${rect.top}px`,
         transform: "translate(-50%, -100%)",
       });
       setShowTooltip(true);
@@ -88,12 +90,14 @@ export default function DiffCircle({ difficulty, diffBand }) {
           )}
         </g>
       </svg>
-      {showTooltip && (
-        <span
-          className="diff-circle-tooltip"
-          style={tooltipStyle}
-        >{`difficulty: ${difficulty}`}</span>
-      )}
+      {showTooltip &&
+        createPortal(
+          <span
+            className="diff-circle-tooltip"
+            style={tooltipStyle}
+          >{`difficulty: ${difficulty}`}</span>,
+          document.body,
+        )}
     </span>
   );
 }
