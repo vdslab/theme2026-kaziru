@@ -52,15 +52,12 @@ export default function PieBeeswarm({
   const PEER_RING_GAP = 3;
   const PEER_RING_WIDTH = 5;
 
-  const getVisualRadius = (item) =>
-    showPeerProgress && peerProgressByAlgorithm.has(item.algo)
-      ? item.r + PEER_RING_GAP + PEER_RING_WIDTH
-      : item.r;
-
-  const nodeXMin = Math.min(...data.map((item) => item.x - getVisualRadius(item)));
-  const nodeXMax = Math.max(...data.map((item) => item.x + getVisualRadius(item)));
-  const nodeYMin = Math.min(...data.map((item) => item.y - getVisualRadius(item)));
-  const nodeYMax = Math.max(...data.map((item) => item.y + getVisualRadius(item)));
+  // ノードの外形サイズは常に item.r に固定し、同レート帯リングの表示切替で
+  // 配置・スケールが変わって描画位置がずれないようにする。
+  const nodeXMin = Math.min(...data.map((item) => item.x - item.r));
+  const nodeXMax = Math.max(...data.map((item) => item.x + item.r));
+  const nodeYMin = Math.min(...data.map((item) => item.y - item.r));
+  const nodeYMax = Math.max(...data.map((item) => item.y + item.r));
 
   const currentRate = rate == null ? null : Number(rate);
   const shouldShowCurrentRate = showCurrentRate && Number.isFinite(currentRate);
@@ -96,7 +93,7 @@ export default function PieBeeswarm({
 
   const axisY = viewBoxY + viewBoxHeight - bottomMargin;
   const viewBoxXMax = viewBoxX + viewBoxWidth;
-  const maxNodeRadius = Math.max(...data.map(getVisualRadius));
+  const maxNodeRadius = Math.max(...data.map((item) => item.r));
   const plotXMin = viewBoxX + Math.max(SIDE_MARGIN, maxNodeRadius);
   const plotXMax = viewBoxXMax - Math.max(RATE_LABEL_SIDE_MARGIN, maxNodeRadius);
   const plotXWidth = Math.max(1, plotXMax - plotXMin);
@@ -112,7 +109,7 @@ export default function PieBeeswarm({
     return {
       ...item,
       x: xScale(item.x),
-      visualRadius: getVisualRadius(item),
+      visualRadius: item.r,
       progressSlices: [
         { label: "AC", value: progressByAlgorithm.get(item.algo)?.ac ?? 0 },
         { label: "Unsolved", value: progressByAlgorithm.get(item.algo)?.unsolved ?? 0 },

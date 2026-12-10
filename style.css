@@ -150,7 +150,6 @@ a:focus-visible,
   position: relative;
   z-index: 2;
   flex: 0 0 auto;
-  padding: 18px 32px 0;
 }
 
 .control-pannel-inner {
@@ -352,42 +351,6 @@ a:focus-visible,
     color 0.18s ease,
     border-color 0.18s ease,
     background 0.18s ease;
-}
-
-.placement-settings-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  color: #53617a;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color 0.18s ease,
-    border-color 0.18s ease,
-    background 0.18s ease;
-}
-
-.placement-settings-button svg {
-  transition: transform 0.18s ease;
-}
-
-.placement-settings-button:hover,
-.placement-settings-button--open {
-  color: var(--color-primary);
-  border-color: #c7d2fe;
-  background: var(--color-primary-soft);
-}
-
-.placement-settings-button--open svg {
-  transform: rotate(180deg);
 }
 
 .usage-button:hover {
@@ -828,23 +791,6 @@ a:focus-visible,
   min-height: 0;
 }
 
-.chart-wrapper::before {
-  position: absolute;
-  top: 13px;
-  left: 16px;
-  z-index: 1;
-  padding: 4px 7px;
-  color: #94a3b8;
-  border: 1px solid #e9edf3;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.78);
-  content: "難易度レート →";
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  pointer-events: none;
-}
-
 .pie-node {
   cursor: pointer;
   outline: none;
@@ -1096,12 +1042,23 @@ a:focus-visible,
   z-index: 1000;
   padding: 4px 8px;
   color: #fff;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #1e293b;
   box-shadow: var(--shadow-md);
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
   pointer-events: none;
+}
+
+.diff-circle-tooltip::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 6px;
+  border-style: solid;
+  border-color: transparent transparent #1e293b transparent;
 }
 
 .problem-item .diff-circle {

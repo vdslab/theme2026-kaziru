@@ -53,23 +53,33 @@ export default function PieNode({
       ? pieGenerator(peerProgressSlices.filter((slice) => slice.value > 0))
       : [];
 
-  // リングの外周は従来のノード半径に固定し、難易度Pieはその内側に収める。
-  // 小さいノードでPieが潰れないよう、リング幅・間隔は半径に応じて縮める。
+  // ノードの外形サイズは常にノード半径 r に固定し、リングの表示切替で
+  // 配置・スケールが変わって描画位置がずれないようにする。
+  const outerRadius = r;
+
+  // 同レート帯リングはノード半径 r の外側に描画し、パイチャートのサイズを
+  // 変えない。レイアウト半径は r のままにするため、見た目が大きくなっても
+  // 描画位置はずれない。
+  let pieOuterRadius = outerRadius;
+  let peerInnerRadius = outerRadius;
+  let peerOuterRadius = outerRadius;
+  if (showPeerProgress) {
+    peerInnerRadius = outerRadius;
+    peerOuterRadius = outerRadius + peerRingGap + peerRingWidth;
+  }
+
+  // AC状況リングはノード半径 r の内側に配置する。
   const ringWidth = showProgress ? Math.min(progressRingWidth / 2, r * 0.2) : 0;
   const ringGap = showProgress ? Math.min(progressRingGap, r * 0.12) : 0;
-  const innerPieRadius = showProgress ? Math.max(1, r - ringGap - ringWidth) : r;
-  const outerRadius = r;
+  const innerPieRadius = showProgress
+    ? Math.max(1, pieOuterRadius - ringGap - ringWidth)
+    : pieOuterRadius;
+
   const arcGenerator = arc().innerRadius(0).outerRadius(innerPieRadius);
   const progressArcGenerator = arc()
     .innerRadius(innerPieRadius + ringGap)
-    .outerRadius(outerRadius);
-  const peerInnerRadius = outerRadius + peerRingGap;
-  const peerOuterRadius = showPeerProgress
-    ? peerInnerRadius + peerRingWidth
-    : outerRadius;
-  const peerProgressArcGenerator = arc()
-    .innerRadius(peerInnerRadius)
-    .outerRadius(peerOuterRadius);
+    .outerRadius(pieOuterRadius);
+  const peerProgressArcGenerator = arc().innerRadius(peerInnerRadius).outerRadius(peerOuterRadius);
   const strokeColor = "black";
   const strokeWidth = 1.5;
 

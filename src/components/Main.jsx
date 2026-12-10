@@ -10,23 +10,17 @@ const MAX_CHART_ASPECT_RATIO = 3;
 export default function Main({
   summary,
   allRows,
-  lowerFraction,
-  onLowerFractionChange,
   rate,
   rateLoading,
   submissionsMap,
   submissionsLoaded,
   peerBaselines,
-  onAutoOptimize,
-  isOptimizing,
-  isOptimized,
 }) {
   const [showCurrentRate, setShowCurrentRate] = useState(true);
   const [showProgressRing, setShowProgressRing] = useState(true);
   const [showPeerProgressRing, setShowPeerProgressRing] = useState(true);
   const [peerStatistic, setPeerStatistic] = useState("mean");
   const [showLabels, setShowLabels] = useState(false);
-  const [showPlacementSettings, setShowPlacementSettings] = useState(false);
   const [selectedAlgoName, setSelectedAlgoName] = useState(() =>
     summary.length > 0 ? summary[0].algo : null,
   );
@@ -74,7 +68,6 @@ export default function Main({
   const showPeerProgress = showPeerProgressRing && peerProgressByAlgorithm.size > 0;
   const peerStatisticLabel = peerStatistic === "median" ? "中央値" : "平均";
   const showPersonalProgress = submissionsLoaded && showProgressRing;
-  const showProgressLegend = showPersonalProgress || showPeerProgress;
   const progressByAlgorithm = new Map();
   for (const row of allRows) {
     const progress = progressByAlgorithm.get(row.tag) ?? {
@@ -146,13 +139,6 @@ export default function Main({
               onShowLabelsChange={setShowLabels}
               peerStatistic={peerStatistic}
               onPeerStatisticChange={setPeerStatistic}
-              showPlacementSettings={showPlacementSettings}
-              onShowPlacementSettingsChange={setShowPlacementSettings}
-              lowerFraction={lowerFraction}
-              onLowerFractionChange={onLowerFractionChange}
-              onAutoOptimize={onAutoOptimize}
-              isOptimizing={isOptimizing}
-              isOptimized={isOptimized}
               rate={rate}
               submissionsLoaded={submissionsLoaded}
             />
