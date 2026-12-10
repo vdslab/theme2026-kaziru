@@ -145,9 +145,8 @@ export default function App() {
   }, [invalidateOptimization, username]);
 
   // ラベルとノードを1つのパーツとしてビースウォーム配置するため、
-  // ノード下端からラベル下端までを含めた有効半径（layoutR）を付与する。
-  const LABEL_HEIGHT = 14; // フォントサイズ＋パディングの概算高さ
-  const LABEL_MARGIN = 8;
+  // ノード半径に最小限のマージンだけを加えた有効半径（layoutR）を付与する。
+  const LABEL_MARGIN = 6;
 
   const summary = useMemo(() => {
     if (summaryData.length === 0) {
@@ -158,7 +157,7 @@ export default function App() {
 
     const dataWithLayoutRadius = mdsData.map((item) => ({
       ...item,
-      layoutR: item.r + LABEL_HEIGHT + LABEL_MARGIN,
+      layoutR: item.r + LABEL_MARGIN,
     }));
 
     return computeBeeswarm(dataWithLayoutRadius);

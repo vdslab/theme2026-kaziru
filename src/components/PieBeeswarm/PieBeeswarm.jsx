@@ -196,7 +196,7 @@ export default function PieBeeswarm({
             <NodeLabel
               key={item.algo}
               x={item.x}
-              y={item.y + item.visualRadius + 14}
+              y={item.y + item.visualRadius + 6}
               text={item.algo}
             />
           ))}
