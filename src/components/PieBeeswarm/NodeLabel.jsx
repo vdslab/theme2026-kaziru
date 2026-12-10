@@ -3,6 +3,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 export default function NodeLabel({ x, y, text }) {
   const PADDING_X = 4;
   const PADDING_Y = 2;
+  // テキストベースラインをラベル矩形内部に配置するためのオフセット（フォントサイズ相当）。
+  const TEXT_BASELINE_OFFSET = 11;
 
   const textRef = useRef(null);
   const [bbox, setBBox] = useState(null);
@@ -13,7 +15,8 @@ export default function NodeLabel({ x, y, text }) {
     }
   }, [text]);
 
-  // y は PieBeeswarm 側でノード・他ラベル・軸との重なりを避けた上で決定済みのベースライン位置。
+  // y は PieBeeswarm / beeswarm 側と整合した「ラベル背景矩形の上端」。
+  // テキストベースラインは矩形内部（y + PADDING_Y + TEXT_BASELINE_OFFSET）に配置する。
   return (
     <g transform={`translate(${x}, ${y})`}>
       {bbox && (
@@ -27,7 +30,13 @@ export default function NodeLabel({ x, y, text }) {
         />
       )}
 
-      <text className="node-label-text" ref={textRef} x="0" y="0" textAnchor="middle">
+      <text
+        className="node-label-text"
+        ref={textRef}
+        x="0"
+        y={PADDING_Y + TEXT_BASELINE_OFFSET}
+        textAnchor="middle"
+      >
         {text}
       </text>
     </g>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 
-import { computeBeeswarm } from "./utils/beeswarm";
+import { computeBeeswarm, estimateLabelWidth } from "./utils/beeswarm";
 import { computeAnchoredClassicalMds, DEFAULT_LOWER_FRACTION } from "./utils/classicalMds";
 import { computeOptimalLowerFraction } from "./utils/optimizeLowerFraction";
 import { loadCsv, findColumn } from "./utils/loadCsv";
@@ -144,10 +144,6 @@ export default function App() {
     }
   }, [invalidateOptimization, username]);
 
-  // ラベルとノードを1つのパーツとしてビースウォーム配置するため、
-  // ノード半径に最小限のマージンだけを加えた有効半径（layoutR）を付与する。
-  const LABEL_MARGIN = 6;
-
   const summary = useMemo(() => {
     if (summaryData.length === 0) {
       return [];
@@ -155,12 +151,15 @@ export default function App() {
 
     const mdsData = computeAnchoredClassicalMds(summaryData, algorithmGroups, lowerFraction);
 
-    const dataWithLayoutRadius = mdsData.map((item) => ({
+    // ノードの円＋ラベルの四角を足した形としてビースウォーム配置するため、
+    // 各アイテムにラベル幅・高さを付与する。
+    const dataWithLabelInfo = mdsData.map((item) => ({
       ...item,
-      layoutR: item.r + LABEL_MARGIN,
+      labelW: estimateLabelWidth(item.algo),
+      labelH: 14,
     }));
 
-    return computeBeeswarm(dataWithLayoutRadius);
+    return computeBeeswarm(dataWithLabelInfo);
   }, [algorithmGroups, lowerFraction, summaryData]);
 
   const openUsageOverlay = () => {

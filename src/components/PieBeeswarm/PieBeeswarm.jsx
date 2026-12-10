@@ -193,12 +193,7 @@ export default function PieBeeswarm({
 
         {showLabels &&
           renderedData.map((item) => (
-            <NodeLabel
-              key={item.algo}
-              x={item.x}
-              y={item.y + item.visualRadius + 6}
-              text={item.algo}
-            />
+            <NodeLabel key={item.algo} x={item.x} y={item.y + item.r + 6} text={item.algo} />
           ))}
       </svg>
     </div>
