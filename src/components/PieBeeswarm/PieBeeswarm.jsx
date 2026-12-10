@@ -52,12 +52,19 @@ export default function PieBeeswarm({
   const PEER_RING_GAP = 3;
   const PEER_RING_WIDTH = 5;
 
-  // ノードの外形サイズは常に item.r に固定し、同レート帯リングの表示切替で
-  // 配置・スケールが変わって描画位置がずれないようにする。
+  // ノードの中心位置とレイアウト（スケール）の基準となる半径は常に item.r に固定し、
+  // 同レート帯リングの表示切替で描画位置がずれないようにする。
   const nodeXMin = Math.min(...data.map((item) => item.x - item.r));
   const nodeXMax = Math.max(...data.map((item) => item.x + item.r));
   const nodeYMin = Math.min(...data.map((item) => item.y - item.r));
   const nodeYMax = Math.max(...data.map((item) => item.y + item.r));
+
+  // ラベルはノードの外側（同レート帯リングがある場合はリングの外側）に配置するため、
+  // ラベル用の半径としてリング込みの外周半径を使用する。
+  const getLabelRadius = (item) =>
+    showPeerProgress && peerProgressByAlgorithm.has(item.algo)
+      ? item.r + PEER_RING_GAP + PEER_RING_WIDTH
+      : item.r;
 
   const currentRate = rate == null ? null : Number(rate);
   const shouldShowCurrentRate = showCurrentRate && Number.isFinite(currentRate);
@@ -109,7 +116,7 @@ export default function PieBeeswarm({
     return {
       ...item,
       x: xScale(item.x),
-      visualRadius: item.r,
+      visualRadius: getLabelRadius(item),
       progressSlices: [
         { label: "AC", value: progressByAlgorithm.get(item.algo)?.ac ?? 0 },
         { label: "Unsolved", value: progressByAlgorithm.get(item.algo)?.unsolved ?? 0 },
@@ -186,13 +193,7 @@ export default function PieBeeswarm({
 
         {showLabels &&
           renderedData.map((item) => (
-            <NodeLabel
-              key={item.algo}
-              x={item.x}
-              y={item.y}
-              r={item.visualRadius}
-              text={item.algo}
-            />
+            <NodeLabel key={item.algo} x={item.x} y={item.y + item.r + 6} text={item.algo} />
           ))}
       </svg>
     </div>

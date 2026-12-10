@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 
-import { computeBeeswarm } from "./utils/beeswarm";
+import { computeBeeswarm, estimateLabelWidth } from "./utils/beeswarm";
 import { computeAnchoredClassicalMds, DEFAULT_LOWER_FRACTION } from "./utils/classicalMds";
 import { computeOptimalLowerFraction } from "./utils/optimizeLowerFraction";
 import { loadCsv, findColumn } from "./utils/loadCsv";
@@ -150,7 +150,16 @@ export default function App() {
     }
 
     const mdsData = computeAnchoredClassicalMds(summaryData, algorithmGroups, lowerFraction);
-    return computeBeeswarm(mdsData);
+
+    // ノードの円＋ラベルの四角を足した形としてビースウォーム配置するため、
+    // 各アイテムにラベル幅・高さを付与する。
+    const dataWithLabelInfo = mdsData.map((item) => ({
+      ...item,
+      labelW: estimateLabelWidth(item.algo),
+      labelH: 14,
+    }));
+
+    return computeBeeswarm(dataWithLabelInfo);
   }, [algorithmGroups, lowerFraction, summaryData]);
 
   const openUsageOverlay = () => {
