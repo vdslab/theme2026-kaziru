@@ -144,13 +144,24 @@ export default function App() {
     }
   }, [invalidateOptimization, username]);
 
+  // ラベルとノードを1つのパーツとしてビースウォーム配置するため、
+  // ノード下端からラベル下端までを含めた有効半径（layoutR）を付与する。
+  const LABEL_HEIGHT = 14; // フォントサイズ＋パディングの概算高さ
+  const LABEL_MARGIN = 8;
+
   const summary = useMemo(() => {
     if (summaryData.length === 0) {
       return [];
     }
 
     const mdsData = computeAnchoredClassicalMds(summaryData, algorithmGroups, lowerFraction);
-    return computeBeeswarm(mdsData);
+
+    const dataWithLayoutRadius = mdsData.map((item) => ({
+      ...item,
+      layoutR: item.r + LABEL_HEIGHT + LABEL_MARGIN,
+    }));
+
+    return computeBeeswarm(dataWithLayoutRadius);
   }, [algorithmGroups, lowerFraction, summaryData]);
 
   const openUsageOverlay = () => {

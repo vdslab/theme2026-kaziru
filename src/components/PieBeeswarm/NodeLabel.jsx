@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-export default function NodeLabel({ x, y, text, r }) {
-  const LABEL_MARGIN = 10;
+export default function NodeLabel({ x, y, text }) {
   const PADDING_X = 4;
   const PADDING_Y = 2;
 
@@ -14,10 +13,9 @@ export default function NodeLabel({ x, y, text, r }) {
     }
   }, [text]);
 
-  const labelY = y + r + LABEL_MARGIN;
-
+  // y は PieBeeswarm 側でノード・他ラベル・軸との重なりを避けた上で決定済みのベースライン位置。
   return (
-    <g transform={`translate(${x}, ${labelY})`}>
+    <g transform={`translate(${x}, ${y})`}>
       {bbox && (
         <rect
           x={bbox.x - PADDING_X}

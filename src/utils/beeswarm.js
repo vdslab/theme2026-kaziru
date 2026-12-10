@@ -1,9 +1,14 @@
 export const GAP = 16;
 
+// パーツの有効半径（ノード＋ラベルを含めた外周）
+function partRadius(item) {
+  return item.layoutR ?? item.r;
+}
+
 // 円の重なり判定
 export function hasOverlap(y, x, r, placed) {
   for (const p of placed) {
-    const minDist = r + p.r + GAP;
+    const minDist = r + partRadius(p) + GAP;
     const dx = Math.abs(x - p.x);
 
     if (dx >= minDist) {
@@ -25,7 +30,7 @@ export function placeOne(x, r, placed) {
   const candidates = [0];
 
   for (const p of placed) {
-    const minDist = r + p.r + GAP;
+    const minDist = r + partRadius(p) + GAP;
     const dx = Math.abs(x - p.x);
 
     if (dx < minDist) {
@@ -62,7 +67,8 @@ export function computeBeeswarm(summary) {
   const sorted = [...summary].sort((a, b) => a.x - b.x);
 
   for (const item of sorted) {
-    const y = placeOne(item.x, item.r, placed);
+    const r = partRadius(item);
+    const y = placeOne(item.x, r, placed);
 
     placed.push({
       ...item,
