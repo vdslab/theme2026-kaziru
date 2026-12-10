@@ -53,23 +53,22 @@ export default function PieNode({
       ? pieGenerator(peerProgressSlices.filter((slice) => slice.value > 0))
       : [];
 
-  // リングの外周は常にノード半径 r に固定し、難易度Pieはその内側に収める。
-  // リングの表示切替でノードの外形サイズ（とそれに基づく配置・スケール）が変わらず、
-  // 描画位置がずれないようにする。小さいノードでPieが潰れないよう、リング幅・間隔は
-  // 半径に応じて縮める。
+  // ノードの外形サイズは常にノード半径 r に固定し、リングの表示切替で
+  // 配置・スケールが変わって描画位置がずれないようにする。
   const outerRadius = r;
 
-  // 同レート帯リングは外周から内側へ配置し、ノード半径 r を超えない。
+  // 同レート帯リングはノード半径 r の外側に描画し、パイチャートのサイズを
+  // 変えない。レイアウト半径は r のままにするため、見た目が大きくなっても
+  // 描画位置はずれない。
   let pieOuterRadius = outerRadius;
   let peerInnerRadius = outerRadius;
   let peerOuterRadius = outerRadius;
   if (showPeerProgress) {
-    peerOuterRadius = outerRadius;
-    peerInnerRadius = Math.max(0, outerRadius - peerRingGap - peerRingWidth);
-    pieOuterRadius = peerInnerRadius;
+    peerInnerRadius = outerRadius;
+    peerOuterRadius = outerRadius + peerRingGap + peerRingWidth;
   }
 
-  // AC状況リングは同レート帯リングより内側に配置する。
+  // AC状況リングはノード半径 r の内側に配置する。
   const ringWidth = showProgress ? Math.min(progressRingWidth / 2, r * 0.2) : 0;
   const ringGap = showProgress ? Math.min(progressRingGap, r * 0.12) : 0;
   const innerPieRadius = showProgress
