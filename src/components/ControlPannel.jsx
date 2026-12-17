@@ -5,10 +5,15 @@ export default function ControlPannel({
   onShowProgressRingChange,
   showPeerProgressRing,
   onShowPeerProgressRingChange,
+  hideAccepted,
+  onHideAcceptedChange,
   showLabels,
   onShowLabelsChange,
   peerStatistic,
   onPeerStatisticChange,
+  hasRate,
+  hasPeerProgress,
+  submissionsLoaded,
 }) {
   return (
     <div className="control-pannel">
@@ -20,6 +25,7 @@ export default function ControlPannel({
                 <input
                   type="checkbox"
                   checked={showCurrentRate}
+                  disabled={!hasRate}
                   onChange={(e) => onShowCurrentRateChange(e.target.checked)}
                 />
                 <span>現在レート線</span>
@@ -28,6 +34,7 @@ export default function ControlPannel({
                 <input
                   type="checkbox"
                   checked={showProgressRing}
+                  disabled={!submissionsLoaded}
                   onChange={(e) => onShowProgressRingChange(e.target.checked)}
                 />
                 <span>AC状況</span>
@@ -35,7 +42,17 @@ export default function ControlPannel({
               <label>
                 <input
                   type="checkbox"
+                  checked={hideAccepted}
+                  disabled={!submissionsLoaded}
+                  onChange={(e) => onHideAcceptedChange(e.target.checked)}
+                />
+                <span>AC済を非表示</span>
+              </label>
+              <label>
+                <input
+                  type="checkbox"
                   checked={showPeerProgressRing}
+                  disabled={!hasPeerProgress}
                   onChange={(e) => onShowPeerProgressRingChange(e.target.checked)}
                 />
                 <span>同レート帯リング</span>

@@ -5,8 +5,6 @@ import PieBeeswarm from "./PieBeeswarm/PieBeeswarm";
 import AlgorithmCard from "./AlgorithmCard";
 import { createPeerProgressMap, getPeerRatingBand } from "../utils/peerBaselines";
 
-const MAX_CHART_ASPECT_RATIO = 3;
-
 export default function Main({
   summary,
   allRows,
@@ -21,11 +19,10 @@ export default function Main({
   const [showPeerProgressRing, setShowPeerProgressRing] = useState(true);
   const [peerStatistic, setPeerStatistic] = useState("mean");
   const [showLabels, setShowLabels] = useState(false);
+  const [hideAccepted, setHideAccepted] = useState(false);
   const [selectedAlgoName, setSelectedAlgoName] = useState(() =>
     summary.length > 0 ? summary[0].algo : null,
   );
-  const [chartMinHeight, setChartMinHeight] = useState(0);
-  const chartWrapperRef = useRef(null);
   const hasInitializedSelectionRef = useRef(false);
 
   useEffect(() => {
@@ -34,18 +31,6 @@ export default function Main({
       setSelectedAlgoName(summary[0].algo);
     }
   }, [summary]);
-
-  useEffect(() => {
-    const chartWrapper = chartWrapperRef.current;
-    if (!chartWrapper) return;
-
-    const observer = new ResizeObserver(([entry]) => {
-      setChartMinHeight(Math.ceil(entry.contentRect.width / MAX_CHART_ASPECT_RATIO));
-    });
-
-    observer.observe(chartWrapper);
-    return () => observer.disconnect();
-  }, []);
 
   const selectedAlgo =
     selectedAlgoName != null
@@ -65,7 +50,8 @@ export default function Main({
     () => createPeerProgressMap(peerRatingBand, peerStatistic),
     [peerRatingBand, peerStatistic],
   );
-  const showPeerProgress = showPeerProgressRing && peerProgressByAlgorithm.size > 0;
+  const hasPeerProgress = peerProgressByAlgorithm.size > 0;
+  const showPeerProgress = hasPeerProgress && showPeerProgressRing;
   const peerStatisticLabel = peerStatistic === "median" ? "中央値" : "平均";
   const showPersonalProgress = submissionsLoaded && showProgressRing;
   const progressByAlgorithm = new Map();
@@ -104,7 +90,7 @@ export default function Main({
                 {rateLoading ? "取得中..." : (rate ?? "未設定")}
               </strong>
             </div>
-            {submissionsLoaded && (
+            {showPersonalProgress && (
               <div className="progress-ring-legend" aria-label="外側の円グラフの凡例">
                 <span>
                   <i className="progress-ring-legend--ac" />
@@ -123,23 +109,23 @@ export default function Main({
           </div>
         </div>
 
-        <div
-          className="vis-layout"
-          style={chartMinHeight > 0 ? { minHeight: `${chartMinHeight}px` } : undefined}
-        >
-          <div ref={chartWrapperRef} className="chart-wrapper">
+        <div className="vis-layout">
+          <div className="chart-wrapper">
             <ControlPannel
-              showCurrentRate={showCurrentRate}
+              showCurrentRate={rate != null && showCurrentRate}
               onShowCurrentRateChange={setShowCurrentRate}
-              showProgressRing={showProgressRing}
+              showProgressRing={showPersonalProgress}
               onShowProgressRingChange={setShowProgressRing}
-              showPeerProgressRing={showPeerProgressRing}
+              showPeerProgressRing={showPeerProgress}
               onShowPeerProgressRingChange={setShowPeerProgressRing}
+              hideAccepted={submissionsLoaded && hideAccepted}
+              onHideAcceptedChange={setHideAccepted}
               showLabels={showLabels}
               onShowLabelsChange={setShowLabels}
               peerStatistic={peerStatistic}
               onPeerStatisticChange={setPeerStatistic}
-              rate={rate}
+              hasRate={rate != null}
+              hasPeerProgress={hasPeerProgress}
               submissionsLoaded={submissionsLoaded}
             />
 
@@ -160,7 +146,12 @@ export default function Main({
             </div>
           </div>
 
-          <AlgorithmCard algo={selectedAlgo} problems={problems} submissionsMap={submissionsMap} />
+          <AlgorithmCard
+            algo={selectedAlgo}
+            problems={problems}
+            submissionsMap={submissionsMap}
+            hideAccepted={submissionsLoaded && hideAccepted}
+          />
         </div>
       </div>
     </main>

@@ -86,7 +86,7 @@ a:focus-visible,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: min(1600px, 100%);
+  width: 100%;
   min-height: 68px;
   margin: 0 auto;
   padding: 10px 32px;
@@ -172,7 +172,8 @@ a:focus-visible,
 
 .top-controls-tools {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
   align-items: end;
   gap: 10px;
   margin-left: auto;
@@ -524,7 +525,6 @@ a:focus-visible,
 }
 
 .display-options--inline .checkboxes {
-  flex-wrap: nowrap;
   margin-top: 0;
 }
 
@@ -540,6 +540,7 @@ a:focus-visible,
   background: #fff;
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     color 0.18s ease,
@@ -553,8 +554,12 @@ a:focus-visible,
   background: var(--color-primary-soft);
 }
 
-.checkboxes label:hover {
+.checkboxes label:hover:not(:has(input:disabled)) {
   border-color: #b9c5d5;
+}
+
+.checkboxes label:has(input:disabled) {
+  opacity: 0.55;
 }
 
 .checkboxes input[type="checkbox"] {
@@ -563,6 +568,11 @@ a:focus-visible,
   margin-right: 6px;
   accent-color: var(--color-primary);
   cursor: pointer;
+}
+
+.checkboxes label:has(input:disabled),
+.checkboxes input[type="checkbox"]:disabled {
+  cursor: not-allowed;
 }
 
 .peer-statistic-control {
@@ -634,7 +644,7 @@ a:focus-visible,
 .visualization-container {
   display: flex;
   flex: 1;
-  width: min(1600px, 100%);
+  width: 100%;
   min-height: 0;
   margin: 0 auto;
   padding: 24px 32px 28px;
@@ -1263,7 +1273,7 @@ a:focus-visible,
   }
 }
 
-@media (max-aspect-ratio: 1 / 1) {
+@media (max-width: 720px), (max-aspect-ratio: 1 / 1) {
   body {
     overflow: auto;
   }
