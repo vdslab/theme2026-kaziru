@@ -1,22 +1,16 @@
 export default function UserIdInput({
   username,
   setUsername,
-  handleFetchRate,
-  handleFetchSubmissions,
+  onFetchUser,
   rateError,
   isLoading = false,
 }) {
-  const handleSubmit = () => {
-    handleFetchRate();
-    handleFetchSubmissions();
-  };
-
   return (
     <form
       className="username-bar"
       onSubmit={(event) => {
         event.preventDefault();
-        handleSubmit();
+        onFetchUser();
       }}
     >
       <label className="username-field">

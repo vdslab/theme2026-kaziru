@@ -6,8 +6,7 @@ export default function Header({
   onUsernameChange,
   rateLoading,
   rateError,
-  onFetchRate,
-  onFetchSubmissions,
+  onFetchUser,
 }) {
   return (
     <header className="header">
@@ -21,8 +20,7 @@ export default function Header({
           <UserIdInput
             username={username}
             setUsername={onUsernameChange}
-            handleFetchRate={onFetchRate}
-            handleFetchSubmissions={onFetchSubmissions}
+            onFetchUser={onFetchUser}
             rateError={rateError}
             isLoading={rateLoading}
           />

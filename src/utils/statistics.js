@@ -123,12 +123,14 @@ export function createSummary(groups, bandCounts) {
     });
   }
 
-  const maxN = Math.max(...summary.map((item) => item.n));
+  const maxN = Math.max(1, ...summary.map((item) => item.n));
+  const sqrtCountRange = Math.sqrt(maxN) - 1;
 
   for (const item of summary) {
+    const sizeFraction =
+      sqrtCountRange > 0 ? (Math.sqrt(Math.max(1, item.n)) - 1) / sqrtCountRange : 0;
     item.x = item.q1;
-
-    item.r = Math.max(R_MIN, Math.sqrt(item.n / maxN) * R_MAX);
+    item.r = R_MIN + (R_MAX - R_MIN) * sizeFraction;
   }
 
   return summary;

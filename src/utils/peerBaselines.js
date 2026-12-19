@@ -17,9 +17,11 @@ export async function loadPeerBaselines(signal) {
 }
 
 export function getPeerRatingBand(peerBaselines, rate) {
+  if (!peerBaselines?.bands || rate == null) return null;
+
   const numericRate = Number(rate);
 
-  if (!peerBaselines?.bands || !Number.isFinite(numericRate) || numericRate < 0) {
+  if (!Number.isFinite(numericRate) || numericRate < 0) {
     return null;
   }
 

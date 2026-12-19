@@ -1,10 +1,10 @@
-export async function fetchAllUserSubmissions(username) {
+export async function fetchAllUserSubmissions(username, signal) {
   let allSubmissions = [];
   let fromSecond = 0;
 
   while (true) {
     const url = `https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?user=${encodeURIComponent(username)}&from_second=${fromSecond}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal });
     if (!res.ok) {
       throw new Error(`Failed to fetch submissions: ${res.status}`);
     }

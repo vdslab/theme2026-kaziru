@@ -1,6 +1,6 @@
-export async function fetchUserRate(username) {
+export async function fetchUserRate(username, signal) {
   const url = `/api/atcoder/users/${encodeURIComponent(username)}/history/json?contestType=algo/json`;
-  const res = await fetch(url);
+  const res = await fetch(url, { signal });
   if (!res.ok) {
     throw new Error(`Failed to fetch user data: ${res.status}`);
   }

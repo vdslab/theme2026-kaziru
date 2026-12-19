@@ -44,6 +44,7 @@ export default function App() {
   const [showUsageOverlay, setShowUsageOverlay] = useState(shouldShowUsageOnLoad);
   const isOptimizingRef = useRef(false);
   const optimizationGenerationRef = useRef(0);
+  const userRequestRef = useRef(null);
 
   // 入力やユーザー情報が変わった場合、予約済みの古い計算結果を無効化する
   const invalidateOptimization = useCallback(() => {
@@ -54,7 +55,7 @@ export default function App() {
 
   // 最適化計算の共通処理
   const runOptimize = useCallback(() => {
-    if (!rate || !submissionsLoaded || summaryData.length === 0 || isOptimizingRef.current) {
+    if (rate == null || !submissionsLoaded || summaryData.length === 0 || isOptimizingRef.current) {
       return;
     }
 
@@ -88,61 +89,58 @@ export default function App() {
     });
   }, [rate, submissionsLoaded, summaryData, algorithmGroups, submissionsMap, allRows]);
 
-  // スライダー手動変更時に「計算済み」状態をリセット
-  const handleUsernameChange = useCallback(
-    (value) => {
-      invalidateOptimization();
-      setUsername(value);
-      setRate(null);
-      setRateError(null);
-      setSubmissionsMap(new Map());
-      setSubmissionsLoaded(false);
-    },
-    [invalidateOptimization],
-  );
-
-  const handleFetchRate = useCallback(async () => {
+  const resetUserData = useCallback(() => {
+    userRequestRef.current?.abort();
     invalidateOptimization();
-    const trimmed = username.trim();
-    if (!trimmed) {
-      setRate(null);
-      return;
-    }
-
-    setRateLoading(true);
-    setRateError(null);
+    setLowerFraction(DEFAULT_LOWER_FRACTION);
     setRate(null);
-    try {
-      const userRate = await fetchUserRate(trimmed);
-      setRate(userRate);
-    } catch (err) {
-      setRate(null);
-      setRateError(err.message);
-    } finally {
-      setRateLoading(false);
-    }
-  }, [invalidateOptimization, username]);
-
-  const handleFetchSubmissions = useCallback(async () => {
-    invalidateOptimization();
-    const trimmed = username.trim();
-    if (!trimmed) {
-      setSubmissionsMap(new Map());
-      setSubmissionsLoaded(false);
-      return;
-    }
-
+    setRateLoading(false);
+    setRateError(null);
     setSubmissionsMap(new Map());
     setSubmissionsLoaded(false);
-    try {
-      const submissions = await fetchAllUserSubmissions(trimmed);
-      const map = buildSubmissionMap(submissions);
-      setSubmissionsMap(map);
-      setSubmissionsLoaded(true);
-    } catch {
-      setSubmissionsLoaded(false);
-    }
-  }, [invalidateOptimization, username]);
+  }, [invalidateOptimization]);
+
+  const handleUsernameChange = useCallback(
+    (value) => {
+      resetUserData();
+      setUsername(value);
+    },
+    [resetUserData],
+  );
+
+  const handleFetchUser = useCallback(() => {
+    const trimmed = username.trim();
+    if (!trimmed) return;
+
+    resetUserData();
+    const controller = new AbortController();
+    userRequestRef.current = controller;
+    const { signal } = controller;
+    setRateLoading(true);
+
+    fetchUserRate(trimmed, signal)
+      .then((userRate) => {
+        if (!signal.aborted) setRate(userRate);
+      })
+      .catch((error) => {
+        if (!signal.aborted) setRateError(error.message);
+      })
+      .finally(() => {
+        if (!signal.aborted) setRateLoading(false);
+      });
+
+    fetchAllUserSubmissions(trimmed, signal)
+      .then((submissions) => {
+        if (signal.aborted) return;
+        setSubmissionsMap(buildSubmissionMap(submissions));
+        setSubmissionsLoaded(true);
+      })
+      .catch(() => {
+        if (!signal.aborted) setSubmissionsLoaded(false);
+      });
+  }, [resetUserData, username]);
+
+  useEffect(() => () => userRequestRef.current?.abort(), []);
 
   const summary = useMemo(() => {
     if (summaryData.length === 0) {
@@ -166,16 +164,9 @@ export default function App() {
     }
   };
 
-  // レートと提出履歴が揃ったら自動で一度最適化を計算
-  // ※ isOptimized を依存配列から外し、スライダー手動操作時の再計算を防ぐ
   useEffect(() => {
-    if (!rate || !submissionsLoaded || summaryData.length === 0 || isOptimized) {
-      return;
-    }
-
-    runOptimize();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rate, submissionsLoaded, runOptimize]);
+    if (!isOptimized) runOptimize();
+  }, [isOptimized, runOptimize]);
 
   useEffect(() => {
     if (rate == null || peerBaselines) {
@@ -264,13 +255,13 @@ export default function App() {
         onUsernameChange={handleUsernameChange}
         rateLoading={rateLoading}
         rateError={rateError}
-        onFetchRate={handleFetchRate}
-        onFetchSubmissions={handleFetchSubmissions}
+        onFetchUser={handleFetchUser}
       />
       {showUsageOverlay && <UsageOverlay onClose={handleCloseUsageOverlay} />}
       <Main
         summary={summary}
         allRows={allRows}
+        hasUsername={Boolean(username.trim())}
         rate={rate}
         rateLoading={rateLoading}
         submissionsMap={submissionsMap}

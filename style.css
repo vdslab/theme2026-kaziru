@@ -86,7 +86,7 @@ a:focus-visible,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: min(1600px, 100%);
+  width: 100%;
   min-height: 68px;
   margin: 0 auto;
   padding: 10px 32px;
@@ -172,7 +172,8 @@ a:focus-visible,
 
 .top-controls-tools {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
   align-items: end;
   gap: 10px;
   margin-left: auto;
@@ -524,11 +525,10 @@ a:focus-visible,
 }
 
 .display-options--inline .checkboxes {
-  flex-wrap: nowrap;
   margin-top: 0;
 }
 
-.checkboxes label {
+.option-checkbox {
   position: relative;
   display: flex;
   align-items: center;
@@ -540,6 +540,7 @@ a:focus-visible,
   background: #fff;
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     color 0.18s ease,
@@ -547,22 +548,36 @@ a:focus-visible,
     background 0.18s ease;
 }
 
-.checkboxes label:has(input:checked) {
+.option-checkbox:has(input:checked) {
   color: var(--color-primary);
   border-color: #c7d2fe;
   background: var(--color-primary-soft);
 }
 
-.checkboxes label:hover {
+.option-checkbox:hover:not(:has(input:disabled)) {
   border-color: #b9c5d5;
 }
 
-.checkboxes input[type="checkbox"] {
+.option-checkbox:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hover-hint-anchor[data-has-hint] .option-checkbox:has(input:disabled) {
+  cursor: default;
+}
+
+.option-checkbox input {
+  flex: 0 0 auto;
   width: 14px;
   height: 14px;
   margin-right: 6px;
   accent-color: var(--color-primary);
   cursor: pointer;
+}
+
+.option-checkbox input:disabled {
+  pointer-events: none;
 }
 
 .peer-statistic-control {
@@ -630,11 +645,25 @@ a:focus-visible,
   cursor: not-allowed;
 }
 
+.hover-hint-anchor {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.hover-hint-anchor[data-has-hint] .peer-statistic-toggle label,
+.hover-hint-anchor[data-has-hint] .peer-statistic-toggle input:disabled + span {
+  cursor: default;
+}
+
+.hover-hint-anchor[data-has-hint] .peer-statistic-toggle input:disabled {
+  pointer-events: none;
+}
+
 /* Visualization */
 .visualization-container {
   display: flex;
   flex: 1;
-  width: min(1600px, 100%);
+  width: 100%;
   min-height: 0;
   margin: 0 auto;
   padding: 24px 32px 28px;
@@ -969,12 +998,6 @@ a:focus-visible,
   font-weight: 700;
 }
 
-.problems-list-title span:last-child {
-  color: #94a3b8;
-  font-size: 9px;
-  font-weight: 600;
-}
-
 .problems-list--empty {
   display: flex;
   align-items: center;
@@ -1038,7 +1061,8 @@ a:focus-visible,
   margin-right: 7px;
 }
 
-.diff-circle-tooltip {
+.diff-circle-tooltip,
+.hover-hint-tooltip {
   z-index: 1000;
   padding: 4px 8px;
   color: #fff;
@@ -1048,6 +1072,13 @@ a:focus-visible,
   font-size: 11px;
   white-space: nowrap;
   pointer-events: none;
+}
+
+.hover-hint-tooltip {
+  position: fixed;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  white-space: normal;
 }
 
 .diff-circle-tooltip::before {
@@ -1263,7 +1294,7 @@ a:focus-visible,
   }
 }
 
-@media (max-aspect-ratio: 1 / 1) {
+@media (max-width: 720px), (max-aspect-ratio: 1 / 1) {
   body {
     overflow: auto;
   }
