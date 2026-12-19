@@ -261,6 +261,7 @@ export default function App() {
       <Main
         summary={summary}
         allRows={allRows}
+        hasUsername={Boolean(username.trim())}
         rate={rate}
         rateLoading={rateLoading}
         submissionsMap={submissionsMap}

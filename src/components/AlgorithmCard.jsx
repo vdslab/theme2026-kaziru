@@ -1,7 +1,17 @@
+import { useState } from "react";
 import DiffCircle from "./DiffCircle/DiffCircle";
+import OptionCheckbox from "./OptionCheckbox";
 import { getDiffColor } from "../utils/diffColors";
 
-export default function AlgorithmCard({ algo, problems, submissionsMap, hideAccepted }) {
+export default function AlgorithmCard({
+  algo,
+  problems,
+  submissionsMap,
+  submissionsLoaded,
+  usernameHint,
+}) {
+  const [hideAccepted, setHideAccepted] = useState(false);
+
   const getProblemStatusClass = (problemId) => {
     const status = submissionsMap.get(problemId);
     if (status === true) return "problem-item--ac";
@@ -34,7 +44,8 @@ export default function AlgorithmCard({ algo, problems, submissionsMap, hideAcce
     );
   }
 
-  const visibleProblems = hideAccepted
+  const shouldHideAccepted = submissionsLoaded && hideAccepted;
+  const visibleProblems = shouldHideAccepted
     ? problems.filter((problem) => submissionsMap.get(problem.problem_id) !== true)
     : problems;
 
@@ -54,7 +65,17 @@ export default function AlgorithmCard({ algo, problems, submissionsMap, hideAcce
           </div>
         </div>
         <div className="problems-list">
-          <div className="problems-list-title">問題一覧</div>
+          <div className="problems-list-title">
+            問題一覧
+            <OptionCheckbox
+              checked={shouldHideAccepted}
+              disabled={!submissionsLoaded}
+              disabledHint={usernameHint}
+              onChange={setHideAccepted}
+            >
+              AC済を非表示
+            </OptionCheckbox>
+          </div>
           {visibleProblems.length === 0 && (
             <div className="problems-list--empty">表示する問題がありません</div>
           )}

@@ -528,7 +528,7 @@ a:focus-visible,
   margin-top: 0;
 }
 
-.checkboxes label {
+.option-checkbox {
   position: relative;
   display: flex;
   align-items: center;
@@ -548,21 +548,27 @@ a:focus-visible,
     background 0.18s ease;
 }
 
-.checkboxes label:has(input:checked) {
+.option-checkbox:has(input:checked) {
   color: var(--color-primary);
   border-color: #c7d2fe;
   background: var(--color-primary-soft);
 }
 
-.checkboxes label:hover:not(:has(input:disabled)) {
+.option-checkbox:hover:not(:has(input:disabled)) {
   border-color: #b9c5d5;
 }
 
-.checkboxes label:has(input:disabled) {
+.option-checkbox:has(input:disabled) {
   opacity: 0.55;
+  cursor: not-allowed;
 }
 
-.checkboxes input[type="checkbox"] {
+.hover-hint-anchor[data-has-hint] .option-checkbox:has(input:disabled) {
+  cursor: default;
+}
+
+.option-checkbox input {
+  flex: 0 0 auto;
   width: 14px;
   height: 14px;
   margin-right: 6px;
@@ -570,9 +576,8 @@ a:focus-visible,
   cursor: pointer;
 }
 
-.checkboxes label:has(input:disabled),
-.checkboxes input[type="checkbox"]:disabled {
-  cursor: not-allowed;
+.option-checkbox input:disabled {
+  pointer-events: none;
 }
 
 .peer-statistic-control {
@@ -638,6 +643,20 @@ a:focus-visible,
 
 .peer-statistic-toggle input:disabled + span {
   cursor: not-allowed;
+}
+
+.hover-hint-anchor {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.hover-hint-anchor[data-has-hint] .peer-statistic-toggle label,
+.hover-hint-anchor[data-has-hint] .peer-statistic-toggle input:disabled + span {
+  cursor: default;
+}
+
+.hover-hint-anchor[data-has-hint] .peer-statistic-toggle input:disabled {
+  pointer-events: none;
 }
 
 /* Visualization */
@@ -979,12 +998,6 @@ a:focus-visible,
   font-weight: 700;
 }
 
-.problems-list-title span:last-child {
-  color: #94a3b8;
-  font-size: 9px;
-  font-weight: 600;
-}
-
 .problems-list--empty {
   display: flex;
   align-items: center;
@@ -1048,7 +1061,8 @@ a:focus-visible,
   margin-right: 7px;
 }
 
-.diff-circle-tooltip {
+.diff-circle-tooltip,
+.hover-hint-tooltip {
   z-index: 1000;
   padding: 4px 8px;
   color: #fff;
@@ -1058,6 +1072,13 @@ a:focus-visible,
   font-size: 11px;
   white-space: nowrap;
   pointer-events: none;
+}
+
+.hover-hint-tooltip {
+  position: fixed;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  white-space: normal;
 }
 
 .diff-circle-tooltip::before {

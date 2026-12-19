@@ -8,6 +8,7 @@ import { createPeerProgressMap, getPeerRatingBand } from "../utils/peerBaselines
 export default function Main({
   summary,
   allRows,
+  hasUsername,
   rate,
   rateLoading,
   submissionsMap,
@@ -19,7 +20,6 @@ export default function Main({
   const [showPeerProgressRing, setShowPeerProgressRing] = useState(true);
   const [peerStatistic, setPeerStatistic] = useState("mean");
   const [showLabels, setShowLabels] = useState(false);
-  const [hideAccepted, setHideAccepted] = useState(false);
   const [selectedAlgoName, setSelectedAlgoName] = useState(() =>
     summary.length > 0 ? summary[0].algo : null,
   );
@@ -54,6 +54,7 @@ export default function Main({
   const showPeerProgress = hasPeerProgress && showPeerProgressRing;
   const peerStatisticLabel = peerStatistic === "median" ? "中央値" : "平均";
   const showPersonalProgress = submissionsLoaded && showProgressRing;
+  const usernameHint = hasUsername ? undefined : "ユーザーネームを入力してください";
   const progressByAlgorithm = new Map();
   for (const row of allRows) {
     const progress = progressByAlgorithm.get(row.tag) ?? {
@@ -118,8 +119,6 @@ export default function Main({
               onShowProgressRingChange={setShowProgressRing}
               showPeerProgressRing={showPeerProgress}
               onShowPeerProgressRingChange={setShowPeerProgressRing}
-              hideAccepted={submissionsLoaded && hideAccepted}
-              onHideAcceptedChange={setHideAccepted}
               showLabels={showLabels}
               onShowLabelsChange={setShowLabels}
               peerStatistic={peerStatistic}
@@ -127,6 +126,7 @@ export default function Main({
               hasRate={rate != null}
               hasPeerProgress={hasPeerProgress}
               submissionsLoaded={submissionsLoaded}
+              usernameHint={usernameHint}
             />
 
             <div className="chart-content">
@@ -150,7 +150,8 @@ export default function Main({
             algo={selectedAlgo}
             problems={problems}
             submissionsMap={submissionsMap}
-            hideAccepted={submissionsLoaded && hideAccepted}
+            submissionsLoaded={submissionsLoaded}
+            usernameHint={usernameHint}
           />
         </div>
       </div>
